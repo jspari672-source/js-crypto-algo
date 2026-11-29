@@ -11,16 +11,15 @@ CFG = {
     "default_chat_id": "8614440597",
     "state_file": "js_crypto_algo_state.json",
     "usdt_inr": 86.5,
-    "min_vol_ratio": 1.8,      # Confirmed Breakout/Breakdown ke liye 1.8x Volume
-    "whale_vol_ratio": 3.0,    # Badi News / Whale Shock ke liye 3.0x Volume
-    "sl_pct": 0.03,            # 3% Stop-Loss
-    "t1_pct": 0.06,            # 6% Target 1 (1:2 RR)
-    "t2_pct": 0.10,            # 10% Target 2 (1:3.3 RR)
+    "min_vol_ratio": 1.8,
+    "whale_vol_ratio": 3.0,
+    "sl_pct": 0.03,
+    "t1_pct": 0.06,
+    "t2_pct": 0.10,
 }
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
-# Top 30 Liquid Crypto Coins (A-to-Z Sectors)
 COINS = {
     "BTC-USD": "Layer-1 / King", "ETH-USD": "Layer-1 / Smart Contract",
     "SOL-USD": "Layer-1 / High Speed", "BNB-USD": "Exchange / Layer-1",
@@ -116,7 +115,6 @@ def fmt_price(p):
         return f"${p:,.4f}"
     else:
         return f"${p:,.6f}"
-
 def check_breaking_crypto_news(state, chat_ids):
     feeds = [
         "https://www.coindesk.com/arc/outboundfeeds/rss/",
@@ -139,12 +137,7 @@ def check_breaking_crypto_news(state, chat_ids):
             pass
 
     if alerts:
-        notify(
-            "📰 BREAKING CRYPTO MARKET NEWS ALERT\n"
-            "━━━━━━━━━━━━━━━━━━━━━━\n"
-            + "\n\n".join(alerts[:3]),
-            chat_ids
-        )
+        notify("📰 BREAKING CRYPTO MARKET NEWS ALERT\n━━━━━━━━━━━━━━━━━━━━━━\n" + "\n\n".join(alerts[:3]), chat_ids)
 
 def get_crypto_index_summary():
     lines = ["🌐 GLOBAL CRYPTO INDEX MARKET A-TO-Z", "━━━━━━━━━━━━━━━━━━━━━━"]
@@ -192,11 +185,7 @@ def analyze_coin(ticker, category):
         if len(df) < 210:
             return None
 
-        close = df["Close"]
-        high = df["High"]
-        low = df["Low"]
-        vol = df["Volume"]
-
+        close, high, low, vol = df["Close"], df["High"], df["Low"], df["Volume"]
         curr_price = float(close.iloc[-1])
         prev_1h = float(close.iloc[-2])
         prev_24h = float(close.iloc[-25])
@@ -209,63 +198,38 @@ def analyze_coin(ticker, category):
         rsi = float(compute_rsi(close, 14).iloc[-1])
 
         avg_vol_20 = float(vol.iloc[-21:-1].mean())
-        curr_vol = float(vol.iloc[-1])
-        vol_ratio = curr_vol / avg_vol_20 if avg_vol_20 > 0 else 0
+        vol_ratio = float(vol.iloc[-1]) / avg_vol_20 if avg_vol_20 > 0 else 0
 
-        high_14d = float(high.max())
-        low_14d = float(low.min())
+        high_14d, low_14d = float(high.max()), float(low.min())
         prev_20h_high = float(high.iloc[-21:-1].max())
         prev_20h_low = float(low.iloc[-21:-1].min())
 
         side = None
         trigger_type = "CONFIRMED TECHNICAL BREAKOUT"
 
-        # 1. CONFIRMED BUY (LONG)
         if (curr_price > ema20 > ema50) and (curr_price > ema200) and (55 <= rsi <= 72) and (chg_24h >= 2.0):
             if (curr_price >= prev_20h_high * 0.996) and (vol_ratio >= CFG["min_vol_ratio"]):
                 side = "BUY"
-
-        # 2. CONFIRMED SELL (SHORT)
         elif (curr_price < ema20 < ema50) and (curr_price < ema200) and (28 <= rsi <= 45) and (chg_24h <= -2.0):
             if (curr_price <= prev_20h_low * 1.004) and (vol_ratio >= CFG["min_vol_ratio"]):
                 side = "SELL"
 
-        # 3. BIG NEWS / WHALE VOLUME SHOCK (3x+ Volume & >3.5% 1-Hour Move)
         if not side and vol_ratio >= CFG["whale_vol_ratio"] and abs(chg_1h) >= 3.5:
             side = "BUY" if chg_1h > 0 else "SELL"
             trigger_type = "🚨 BIG NEWS / WHALE VOLUME SHOCK"
 
         if side:
-            if side == "BUY":
-                sl = curr_price * (1 - CFG["sl_pct"])
-                t1 = curr_price * (1 + CFG["t1_pct"])
-                t2 = curr_price * (1 + CFG["t2_pct"])
-            else:
-                sl = curr_price * (1 + CFG["sl_pct"])
-                t1 = curr_price * (1 - CFG["t1_pct"])
-                t2 = curr_price * (1 - CFG["t2_pct"])
+            sl = curr_price * (1 - CFG["sl_pct"]) if side == "BUY" else curr_price * (1 + CFG["sl_pct"])
+            t1 = curr_price * (1 + CFG["t1_pct"]) if side == "BUY" else curr_price * (1 - CFG["t1_pct"])
+            t2 = curr_price * (1 + CFG["t2_pct"]) if side == "BUY" else curr_price * (1 - CFG["t2_pct"])
 
             return {
-                "side": side,
-                "trigger": trigger_type,
-                "symbol": ticker.replace("-USD", "/USDT"),
-                "category": category,
-                "price": curr_price,
-                "inr_price": round(curr_price * CFG["usdt_inr"], 2),
-                "chg_1h": round(chg_1h, 2),
-                "chg_24h": round(chg_24h, 2),
-                "rsi": round(rsi, 1),
-                "vol_ratio": round(vol_ratio, 1),
-                "ema20": ema20,
-                "ema50": ema50,
-                "ema200": ema200,
-                "high_14d": high_14d,
-                "low_14d": low_14d,
-                "support": prev_20h_low,
-                "resistance": prev_20h_high,
-                "sl": sl,
-                "t1": t1,
-                "t2": t2,
+                "side": side, "trigger": trigger_type, "symbol": ticker.replace("-USD", "/USDT"),
+                "category": category, "price": curr_price, "inr_price": round(curr_price * CFG["usdt_inr"], 2),
+                "chg_1h": round(chg_1h, 2), "chg_24h": round(chg_24h, 2), "rsi": round(rsi, 1),
+                "vol_ratio": round(vol_ratio, 1), "ema20": ema20, "ema50": ema50, "ema200": ema200,
+                "high_14d": high_14d, "low_14d": low_14d, "support": prev_20h_low,
+                "resistance": prev_20h_high, "sl": sl, "t1": t1, "t2": t2
             }
     except Exception:
         pass
@@ -291,27 +255,12 @@ def track_crypto_trades(state, chat_ids):
 
             if t1_hit and not trade.get("t1_hit"):
                 trade["t1_hit"] = True
-                notify(
-                    f"🎯 CRYPTO {side} TARGET 1 HIT! | {sym}\n"
-                    f"Entry: {fmt_price(trade['entry'])} -> Current: {fmt_price(ltp)} (+6%)\n"
-                    f"✅ 50% Profit book karein aur SL ko Entry par trail karein!",
-                    chat_ids
-                )
+                notify(f"🎯 CRYPTO {side} TARGET 1 HIT! | {sym}\nEntry: {fmt_price(trade['entry'])} -> Current: {fmt_price(ltp)} (+6%)\n✅ 50% Profit book karein aur SL ko Entry par trail karein!", chat_ids)
             elif t2_hit:
-                notify(
-                    f"🏆 CRYPTO {side} TARGET 2 HIT! | {sym}\n"
-                    f"Entry: {fmt_price(trade['entry'])} -> Exit: {fmt_price(ltp)} (+10%)\n"
-                    f"💰 Poora profit book karein!",
-                    chat_ids
-                )
+                notify(f"🏆 CRYPTO {side} TARGET 2 HIT! | {sym}\nEntry: {fmt_price(trade['entry'])} -> Exit: {fmt_price(ltp)} (+10%)\n💰 Poora profit book karein!", chat_ids)
                 closed.append(ticker)
             elif sl_hit:
-                notify(
-                    f"🛑 CRYPTO {side} STOP-LOSS HIT! | {sym}\n"
-                    f"Entry: {fmt_price(trade['entry'])} -> Exit: {fmt_price(ltp)} (-3%)\n"
-                    f"⚠️ Position exit karein.",
-                    chat_ids
-                )
+                notify(f"🛑 CRYPTO {side} STOP-LOSS HIT! | {sym}\nEntry: {fmt_price(trade['entry'])} -> Exit: {fmt_price(ltp)} (-3%)\n⚠️ Position exit karein.", chat_ids)
                 closed.append(ticker)
         except Exception:
             pass
@@ -328,13 +277,7 @@ def main():
 
     if not state["init"]:
         state["init"] = True
-        notify(
-            "🚀 JS MASTER CRYPTO & INDEX BOT LIVE (24x7)!\n"
-            "✅ Global Crypto Index (BTC, ETH, SOL, BNB, XRP)\n"
-            "✅ Confirmed BUY & SELL Breakout/Breakdown Signals\n"
-            "✅ Live Breaking Crypto News & Whale Shock Detector",
-            chat_ids
-        )
+        notify("🚀 JS MASTER CRYPTO & INDEX BOT LIVE (24x7)!\n✅ Global Crypto Index (BTC, ETH, SOL, BNB, XRP)\n✅ Confirmed BUY & SELL Breakout/Breakdown Signals\n✅ Live Breaking Crypto News & Whale Shock Detector", chat_ids)
         notify(get_crypto_index_summary(), chat_ids)
 
     check_breaking_crypto_news(state, chat_ids)
@@ -346,12 +289,7 @@ def main():
     if n.hour == 21 and 0 <= n.minute <= 20 and state["night_date"] != today_str:
         state["night_date"] = today_str
         active_list = ", ".join([f"{k.replace('-USD', '')}({v.get('side','BUY')})" for k, v in state["active_trades"].items()]) or "None"
-        notify(
-            "🌙 NIGHT CRYPTO MARKET UPDATE\n\n"
-            + get_crypto_index_summary()
-            + f"\n\n📌 Active Crypto Positions: {active_list}",
-            chat_ids
-        )
+        notify("🌙 NIGHT CRYPTO MARKET UPDATE\n\n" + get_crypto_index_summary() + f"\n\n📌 Active Crypto Positions: {active_list}", chat_ids)
 
     track_crypto_trades(state, chat_ids)
 
@@ -363,22 +301,12 @@ def main():
         res = analyze_coin(ticker, category)
         if res:
             state["alerted_cooldown"][ticker] = now_ts
-            state["active_trades"][ticker] = {
-                "side": res["side"],
-                "entry": res["price"],
-                "sl": res["sl"],
-                "t1": res["t1"],
-                "t2": res["t2"],
-                "t1_hit": False
-            }
-
+            state["active_trades"][ticker] = {"side": res["side"], "entry": res["price"], "sl": res["sl"], "t1": res["t1"], "t2": res["t2"], "t1_hit": False}
             side_icon = "🟢 CONFIRMED BUY (LONG)" if res["side"] == "BUY" else "🔴 CONFIRMED SELL (SHORT)"
-            msg = (
-                f"{side_icon}\n"
-                f"⚡ Trigger: {res['trigger']}\n"
-                f"━━━━━━━━━━━━━━━━━━━━━━\n"
-                f"🪙 Coin: {res['symbol']} ({res['category']})\n"
-                f"📍 ENTRY: {fmt_price(res['price'])} (~₹{res['inr_price']:,}) [1h: {res['chg_1h']:+.2f}% | 24h: {res['chg_24h']:+.2f}%]\n"
-                f"🛑 STOP-LOSS: {fmt_price(res['sl'])} (3%)\n"
-                f"🎯 TARGET 1: {fmt_price(res['t1'])} (6%)\n"
-                
+            msg = f"{side_icon}\n⚡ Trigger: {res['trigger']}\n━━━━━━━━━━━━━━━━━━━━━━\n🪙 Coin: {res['symbol']} ({res['category']})\n📍 ENTRY: {fmt_price(res['price'])} (~₹{res['inr_price']:,}) [1h: {res['chg_1h']:+.2f}% | 24h: {res['chg_24h']:+.2f}%]\n🛑 STOP-LOSS: {fmt_price(res['sl'])} (3%)\n🎯 TARGET 1: {fmt_price(res['t1'])} (6%)\n🏆 TARGET 2: {fmt_price(res['t2'])} (10%)\n━━━━━━━━━━━━━━━━━━━━━━\n📋 COIN A-TO-Z TECHNICAL DATA:\n• EMA Levels: 20E {fmt_price(res['ema20'])} | 50E {fmt_price(res['ema50'])} | 200E {fmt_price(res['ema200'])}\n• RSI (14): {res['rsi']}\n• Volume Spike: {res['vol_ratio']}x (20-Hour Avg se zyada)\n• 14D High/Low: {fmt_price(res['high_14d'])} / {fmt_price(res['low_14d'])}\n• Support: {fmt_price(res['support'])} | Resistance: {fmt_price(res['resistance'])}"
+            notify(msg, chat_ids)
+
+    save_state(state)
+
+if __name__ == "__main__":
+    main()
