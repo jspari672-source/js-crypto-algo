@@ -1,0 +1,39 @@
+{
+  "init": true,
+  "morning_date": "",
+  "night_date": "",
+  "seen_news": [
+    "Latvia's central bank pushes back on bitcoin reserve plans, takes cautious line on tokenization",
+    "Tether adds $10 million in Bitdeer stock after holding through an 87% drop",
+    "Bybit\u2019s $1.4 billion hack postmortem is ready. You won\u2019t get to see it.",
+    "Bitcoin not delivering: The bear market has digital asset veteran questioning BTC's value",
+    "Trump-linked crypto token WLFI plunges 50% to record lows",
+    "Musk says Google is interested in renting more computing capacity from SpaceX",
+    "Here\u2019s what happened in crypto today",
+    "Justin Sun calls for Trump family-linked WLFI token to be delisted",
+    "ASEAN+3 agrees on initiative to explore crypto payments cooperation",
+    "Binance plans Asia hub in Bhutan, receives preliminary approval"
+  ],
+  "alerted_cooldown": {
+    "SOL-USD": 1795946045,
+    "NEAR-USD": 1795946045
+  },
+  "active_trades": {
+    "SOL-USD": {
+      "side": "SELL",
+      "entry": 69.47000122070312,
+      "sl": 71.55410125732422,
+      "t1": 65.30180114746094,
+      "t2": 62.52300109863281,
+      "t1_hit": false
+    },
+    "NEAR-USD": {
+      "side": "SELL",
+      "entry": 2.882200002670288,
+      "sl": 2.9686660027503966,
+      "t1": 2.7092680025100706,
+      "t2": 2.5939800024032595,
+      "t1_hit": false
+    }
+  }
+}
