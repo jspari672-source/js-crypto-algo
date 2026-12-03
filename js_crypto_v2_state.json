@@ -38,7 +38,16 @@
     "New York judge bars Kalshi from offering sports contracts to under-21s",
     "Amazon enters open-weight AI race with first frontier model, Ergo",
     "Warren Buffett, billionaire investor and Berkshire icon, dies at 96",
-    "Fed\u2019s Bowman warns stablecoin rules may miss GENIUS Act start date"
+    "Fed\u2019s Bowman warns stablecoin rules may miss GENIUS Act start date",
+    "U.S. government urges faster move to quantum-resistant encryption, bitcoin crashes to $52,000",
+    "Live updates: Bitcoin nosedives below $53,000 as U.S. issues quantum warning",
+    "Four 'Satoshi-era' wallets move 50 BTC each after NSA quantum alert",
+    "The U.S. just issued a quantum security warning that could put bitcoin\u2019s math to the test",
+    "Japan's Next Technology has sold 1,300 bitcoin in eight days to pay for AI work",
+    "Anthropic, Google, Microsoft join US push for post-quantum cryptography",
+    "Bitcoin breaks below $56K after NSA urges quantum security upgrade",
+    "Ex-White House crypto adviser leaves door open to partial CLARITY revival",
+    "California becomes 14th state to sue Kalshi over sports contracts"
   ],
   "alerted_cooldown": {
     "BTC-USD": 1796122253,
@@ -46,38 +55,5 @@
     "RENDER-USD": 1796122253,
     "AAVE-USD": 1796122253
   },
-  "active_trades": {
-    "BTC-USD": {
-      "side": "BUY",
-      "entry": 61204.83984375,
-      "sl": 59368.6946484375,
-      "t1": 64877.13023437501,
-      "t2": 67325.32382812501,
-      "t1_hit": false
-    },
-    "ETH-USD": {
-      "side": "BUY",
-      "entry": 1709.22998046875,
-      "sl": 1657.9530810546873,
-      "t1": 1811.783779296875,
-      "t2": 1880.1529785156251,
-      "t1_hit": false
-    },
-    "RENDER-USD": {
-      "side": "BUY",
-      "entry": 1.3289999961853027,
-      "sl": 1.2891299962997436,
-      "t1": 1.408739995956421,
-      "t2": 1.4618999958038332,
-      "t1_hit": false
-    },
-    "AAVE-USD": {
-      "side": "BUY",
-      "entry": 98.02999877929688,
-      "sl": 95.08909881591796,
-      "t1": 103.9117987060547,
-      "t2": 107.83299865722657,
-      "t1_hit": false
-    }
-  }
+  "active_trades": {}
 }
