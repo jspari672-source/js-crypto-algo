@@ -1,10 +1,12 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "daily_count": 2,
   "cooldowns": {
     "XLMUSDT": 1796662498.3553543,
     "ORDIUSDT": 1796749953.636561,
-    "APEUSDT": 1796749954.265278
+    "APEUSDT": 1796749954.265278,
+    "RENDERUSDT": 1796783861.6058848,
+    "ADAUSDT": 1796783862.3440802
   },
   "last_update_id": null
 }
