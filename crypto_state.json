@@ -1,6 +1,6 @@
 {
   "date": "2026-12-16",
-  "daily_count": 1,
+  "daily_count": 2,
   "cooldowns": {
     "XLMUSDT": 1796662498.3553543,
     "ORDIUSDT": 1796749953.636561,
@@ -11,7 +11,8 @@
     "PEPEUSDT": 1797393072.2769344,
     "XRPUSDT": 1797246034.0014846,
     "LTCUSDT": 1797323182.988567,
-    "CHZUSDT": 1797323183.8837316
+    "CHZUSDT": 1797323183.8837316,
+    "TIAUSDT": 1797433004.5397012
   },
   "last_update_id": null
 }
