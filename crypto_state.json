@@ -1,6 +1,6 @@
 {
   "date": "2026-12-21",
-  "daily_count": 3,
+  "daily_count": 5,
   "cooldowns": {
     "XLMUSDT": 1796662498.3553543,
     "ORDIUSDT": 1796749953.636561,
@@ -29,7 +29,9 @@
     "JUPUSDT": 1797753551.7719185,
     "KAVAUSDT": 1797803055.6137648,
     "ARBUSDT": 1797813929.1876812,
-    "SOLUSDT": 1797813929.8704035
+    "SOLUSDT": 1797813929.8704035,
+    "INJUSDT": 1797868492.3788996,
+    "JASMYUSDT": 1797868493.2582319
   },
   "last_update_id": null
 }
