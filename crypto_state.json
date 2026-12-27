@@ -1,6 +1,6 @@
 {
   "date": "2026-12-27",
-  "daily_count": 1,
+  "daily_count": 2,
   "cooldowns": {
     "XLMUSDT": 1796662498.3553543,
     "ORDIUSDT": 1796749953.636561,
@@ -39,7 +39,8 @@
     "ETHUSDT": 1798125018.7231245,
     "LDOUSDT": 1798159384.025788,
     "SANDUSDT": 1798255690.0504274,
-    "CRVUSDT": 1798316693.05857
+    "CRVUSDT": 1798316693.05857,
+    "SHIBUSDT": 1798364405.820496
   },
   "last_update_id": null
 }
